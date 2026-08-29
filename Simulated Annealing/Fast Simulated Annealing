@@ -1,0 +1,73 @@
+"""
+Fast Simulated Annealing (FSA - Szu & Hartley) that can both MINIMIZE
+and MAXIMIZE:
+
+    f(x1, x2) = 20 + x1^2 - 10*cos(2*pi*x1) + x2^2 - 10*cos(2*pi*x2)
+
+Search domain: x1, x2 in [0, 31]
+Cooling schedule: T_k = T0 / (1 + k)
+Step distribution: Cauchy (Lorentzian), scaled by temperature.
+"""
+
+import random
+import math
+import numpy as np
+
+BOUNDS = (0, 31)
+
+
+def objective(x1, x2):
+    return (20 + x1**2 - 10 * np.cos(2 * np.pi * x1)
+            + x2**2 - 10 * np.cos(2 * np.pi * x2))
+
+
+def random_point():
+    return (random.uniform(*BOUNDS), random.uniform(*BOUNDS))
+
+
+def cauchy_step(T):
+    return T * math.tan(math.pi * (random.random() - 0.5))
+
+
+def neighbor(x, T):
+    x1, x2 = x
+    nx1 = float(np.clip(x1 + cauchy_step(T), *BOUNDS))
+    nx2 = float(np.clip(x2 + cauchy_step(T), *BOUNDS))
+    return (nx1, nx2)
+
+
+def is_better(new_val, old_val, mode):
+    return new_val < old_val if mode == 'min' else new_val > old_val
+
+
+def fast_simulated_annealing(mode='min', T0=100.0, iterations=5000):
+    current = random_point()
+    current_val = objective(*current)
+    best, best_val = current, current_val
+
+    for k in range(1, iterations + 1):
+        T = T0 / (1 + k)
+        if T < 1e-6:
+            break
+
+        candidate = neighbor(current, T)
+        cand_val = objective(*candidate)
+
+        delta = (cand_val - current_val) if mode == 'min' \
+            else (current_val - cand_val)
+
+        if delta < 0 or random.random() < math.exp(-delta / T):
+            current, current_val = candidate, cand_val
+            if is_better(cand_val, best_val, mode):
+                best, best_val = candidate, cand_val
+
+    label = 'Minimum' if mode == 'min' else 'Maximum'
+    print(f"\n=== Fast Simulated Annealing (FSA) Result ({mode.upper()}) ===")
+    print(f"Best x1 = {best[0]:.4f}, x2 = {best[1]:.4f}")
+    print(f"{label} f(x1, x2) = {best_val:.6f}")
+    return best, best_val
+
+
+if __name__ == "__main__":
+    fast_simulated_annealing(mode='min')
+    fast_simulated_annealing(mode='max')
