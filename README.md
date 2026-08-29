@@ -1,6 +1,6 @@
 # Inversion Theory: Global Optimization Methods
 
-A collection of global optimization algorithms commonly used in geophysical inverse problems, implemented in Python. Includes both a **benchmark test-function study** (Genetic Algorithm and four variants of Simulated Annealing) and a **practical geophysical inversion example** (Self-Potential grid-search fitting).
+A collection of global optimization algorithms commonly used in geophysical inverse problems, implemented in Python. Includes both a **benchmark test-function study** (Genetic Algorithm and four variants of Simulated Annealing) and a **practical geophysical inversion example**.
 
 ## Background
 
